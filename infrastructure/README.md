@@ -55,6 +55,8 @@ Each application has its own account and its own bucket, and cannot read the buc
 
 Runs PostgreSQL databases. The chart also installs the Barman Cloud plugin, which sends backups to the object storage. The plugin needs cert-manager.
 
+To show a database in pgAdmin, add its name to `databases` in `/pgadmin/values.yaml`.
+
 To test a restore, make a temporary copy of a database from its backup. This example is for FreshRSS. The copy uses NFS, so it does not take an iSCSI volume:
 
 ```

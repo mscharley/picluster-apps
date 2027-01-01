@@ -10,5 +10,4 @@ spec:
       name: web
       targetPort: 5050
   selector:
-    postgres-operator.crunchydata.com/pgadmin: pgadmin-shared
-    postgres-operator.crunchydata.com/role: pgadmin
+    app: {{ .Release.Name }}

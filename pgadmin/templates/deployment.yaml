@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  replicas: 1
+  # Two pods must not use the files of pgAdmin at the same time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+      annotations:
+        # pgAdmin reads the list of servers only when it starts.
+        checksum/servers: {{ .Values.databases | toJson | sha256sum }}
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      containers:
+        - name: pgadmin
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          env:
+            # The login is used only for a new volume. Later, change it in pgAdmin.
+            - name: PGADMIN_DEFAULT_EMAIL
+              value: {{ .Values.admin.username }}
+            - name: PGADMIN_DEFAULT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pgadmin-password-secret
+                  key: password
+            - name: PGADMIN_LISTEN_PORT
+              value: '5050'
+            - name: PGADMIN_SERVER_JSON_FILE
+              value: /etc/pgadmin-servers/servers.json
+            # Also deletes the servers that are not in the list.
+            - name: PGADMIN_REPLACE_SERVERS_ON_STARTUP
+              value: 'True'
+            # The mail server needs sudo, and nothing uses it.
+            - name: PGADMIN_DISABLE_POSTFIX
+              value: 'True'
+          ports:
+            - containerPort: 5050
+              name: web
+          readinessProbe:
+            httpGet:
+              path: /misc/ping
+              port: web
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 5050
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/pgadmin
+            - name: servers
+              mountPath: /etc/pgadmin-servers
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data
+        - name: servers
+          configMap:
+            name: {{ .Release.Name }}-servers
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-data
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
