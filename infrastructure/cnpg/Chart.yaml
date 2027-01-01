@@ -1,0 +1,11 @@
+apiVersion: v2
+name: cnpg
+version: '0.0.0-development'
+dependencies:
+  - repository: https://cloudnative-pg.github.io/charts
+    name: cloudnative-pg
+    version: '0.30.0'
+  # Must run in the same namespace as the operator. Needs cert-manager.
+  - repository: https://cloudnative-pg.github.io/charts
+    name: plugin-barman-cloud
+    version: '0.9.0'

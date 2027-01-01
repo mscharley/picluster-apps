@@ -1,0 +1,38 @@
+versitygw:
+  image:
+    repository: ghcr.io/versity/versitygw
+    tag: 'v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158'
+
+  # Only one gateway at a time may write to the files.
+  strategy:
+    type: Recreate
+
+  auth:
+    existingSecret: versitygw-root
+
+  gateway:
+    backend:
+      type: posix
+      # Keeps the metadata in files next to the data. The default is extended attributes, which NFS and the offsite
+      # backups can lose.
+      sidecarDir: /mnt/metadata
+
+  # One account for each application. See the README.
+  iam:
+    enabled: true
+    type: internal
+    # users.json has the keys of all accounts, so it is not in the same volume as the data.
+    persistence:
+      enabled: true
+
+  persistence:
+    enabled: true
+    size: 100Gi
+
+  extraEnv:
+    # The system call copy_file_range can hang on NFS.
+    - name: VGW_DISABLE_COPY_FILE_RANGE
+      value: 'true'
+    # There is only one gateway, so it does not need file locks on NFS.
+    - name: VGW_OBJECT_LOCK_MODE
+      value: local

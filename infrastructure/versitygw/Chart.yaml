@@ -1,0 +1,7 @@
+apiVersion: v2
+name: versitygw
+version: '0.0.0-development'
+dependencies:
+  - repository: oci://ghcr.io/versity/versitygw/charts
+    name: versitygw
+    version: '0.4.16'

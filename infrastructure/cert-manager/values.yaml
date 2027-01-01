@@ -1,0 +1,6 @@
+cert-manager:
+  crds:
+    enabled: true
+  # A test job for installs by hand. Argo CD would run it at every sync.
+  startupapicheck:
+    enabled: false
