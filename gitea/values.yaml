@@ -12,7 +12,7 @@ renovate:
 
   image:
     repository: renovate/renovate
-    tag: 41.17.0@sha256:79c4c74d89ab752de3fe1172c3fbe3e53050b74d77fd9c113e75f5ea08b12fef
+    tag: 41.173.1@sha256:e998e1218fe572e23278d8808186a310784f7cb2ac8055307183ffc51d3a59e5
 
 gitea:
   image:
