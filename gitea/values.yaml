@@ -18,22 +18,26 @@ gitea:
   image:
     registry: docker.gitea.com
     repository: gitea
-    # Chart 11 cannot configure Gitea 1.26 or later. renovate.json5 has the same limit.
-    tag: '1.25.5'
+    # Newer than the default of the chart. renovate.json5 has a limit for the next major version.
+    tag: '28.5.0'
 
-  redis-cluster:
+  # One Gitea pod does not need a shared cache: sessions, cache and queues use memory and local files.
+  valkey-cluster:
+    enabled: false
+  valkey:
     enabled: false
   # Bitnami removed these versions from docker.io/bitnami. The archive bitnamilegacy gets no updates.
-  redis:
-    enabled: true
-    image:
-      repository: bitnamilegacy/redis
   postgresql:
     enabled: true
     image:
       repository: bitnamilegacy/postgresql
   postgresql-ha:
     enabled: false
+
+  # The queues and the search index are local files that only one Gitea process can open. So the old pod must stop
+  # before the new one starts.
+  strategy:
+    type: Recreate
 
   persistence:
     enabled: true
@@ -52,22 +56,13 @@ gitea:
         REPO_INDEXER_ENABLED: true
       repository.signing:
         DEFAULT_TRUST_MODEL: collaboratorcommitter
-      webhook:
-        ALLOWED_HOST_LIST: 'private,*.svc.cluster.local'
+      security:
+        # For webhooks to Argo in the cluster. It includes the tailnet addresses.
+        ALLOWED_HOST_LIST: 'private'
       actions:
         ENABLED: 'true'
         ARTIFACT_RETENTION_DAYS: 30
         LOG_RETENTION_DAYS: 90
-
-  actions:
-    enabled: true
-    existingSecret: 'gitea-actions-registration-token'
-    existingSecretKey: 'token'
-
-    statefulset:
-      actRunner:
-        repository: gitea/act_runner
-        tag: 0.2.11
 
   service:
     http:
