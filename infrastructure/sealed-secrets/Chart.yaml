@@ -4,4 +4,4 @@ version: '0.0.0-development'
 dependencies:
   - repository: https://bitnami.github.io/sealed-secrets
     name: sealed-secrets
-    version: '2.18.5'
+    version: '2.22.0'
