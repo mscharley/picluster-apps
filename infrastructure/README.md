@@ -55,6 +55,37 @@ Each application has its own account and its own bucket, and cannot read the buc
 
 Runs PostgreSQL databases. The chart also installs the Barman Cloud plugin, which sends backups to the object storage. The plugin needs cert-manager.
 
+To test a restore, make a temporary copy of a database from its backup. This example is for FreshRSS. The copy uses NFS, so it does not take an iSCSI volume:
+
+```
+kubectl apply -n freshrss -f - <<'EOF'
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: restore-test
+spec:
+  instances: 1
+  enablePDB: false
+  # The same major version as the original.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-minimal-trixie
+  storage:
+    storageClass: nfs-client
+    size: 10Gi
+  bootstrap:
+    recovery:
+      source: backup
+  externalClusters:
+    - name: backup
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: freshrss-db
+          serverName: freshrss-db
+EOF
+```
+
+Compare it with the original when `kubectl -n freshrss get cluster` shows that it is healthy. Then delete it with `kubectl -n freshrss delete cluster restore-test`.
+
 ### PGO
 
 The previous operator for PostgreSQL. It stays until all databases run on CloudNativePG.

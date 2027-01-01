@@ -1,0 +1,89 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: freshrss-db
+spec:
+  instances: 1
+  # With one instance, a disruption budget would block every drain of its node.
+  enablePDB: false
+  imageName: "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
+  storage:
+    storageClass: postgresql
+    size: 50Gi
+  bootstrap:
+    initdb:
+      database: freshrss
+      owner: freshrss
+      # Does not depend on the locales of the image, so a new image cannot break the indexes.
+      localeProvider: builtin
+      builtinLocale: C.UTF-8
+      # Used only when the cluster is made for the first time.
+      import:
+        type: microservice
+        databases:
+          - freshrss
+        source:
+          externalCluster: pgo
+        # PGO adds this extension to every database. FreshRSS does not use it.
+        pgDumpExtraOptions:
+          - '--exclude-extension=pgaudit'
+  externalClusters:
+    - name: pgo
+      connectionParameters:
+        host: pg-cluster-primary
+        user: freshrss
+        dbname: freshrss
+        sslmode: require
+      password:
+        name: pg-cluster-pguser-freshrss
+        key: password
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: freshrss-db
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: freshrss-db
+spec:
+  # The weekly snapshots of the NAS have the older backups. With less than 7 days there are gaps between them.
+  retentionPolicy: 7d
+  configuration:
+    destinationPath: s3://freshrss/
+    endpointURL: http://versitygw.versitygw.svc:7070
+    s3Credentials:
+      accessKeyId:
+        name: object-storage
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: object-storage
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  instanceSidecarConfiguration:
+    env:
+      # Without these, the gateway can save an interrupted upload as complete:
+      # https://github.com/versity/versitygw/issues/2832
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: freshrss-db
+spec:
+  # With seconds, in UTC: 22:00 in Melbourne in summer, 21:00 in winter. The NAS makes its snapshot at midnight.
+  schedule: '0 0 11 * * *'
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: freshrss-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
