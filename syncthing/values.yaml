@@ -1,7 +1,7 @@
 image:
   registry: lscr.io
   repository: linuxserver/syncthing
-  tag: '2.0.16@sha256:c15a770ebd879e729478638fee3a1ae383787ed2b923cb324bdab357e398a6b0'
+  tag: '2.2.0@sha256:1c9a0bc82dcbdde972fa092718673f507c4bb9a23a584d14329333674b9f58a9'
 
 tailscale:
   listener: syncthing
