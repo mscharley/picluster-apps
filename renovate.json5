@@ -17,11 +17,11 @@
 			"groupName": "argo"
 		},
 		{
-			// Chart 10.3 has Argo CD 3.5, which needs Kubernetes 1.33 or later. Raise this limit with the cluster:
+			// Later charts can have Argo CD 3.7, which can need a newer Kubernetes. Raise this limit with the cluster:
 			// https://argo-cd.readthedocs.io/en/stable/operator-manual/tested-kubernetes-versions/
 			"matchDatasources": ["helm"],
 			"matchPackageNames": ["argo-cd"],
-			"allowedVersions": "<10.3.0"
+			"allowedVersions": "<10.22.0"
 		},
 		{
 			// Chart 13 has no PostgreSQL. Remove this when the database moved to CloudNativePG.
