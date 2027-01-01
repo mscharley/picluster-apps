@@ -1,5 +1,10 @@
 tailnet: tail012345.ts.net
 
+global:
+  security:
+    # The Bitnami charts refuse images from other repositories without this.
+    allowInsecureImages: true
+
 renovate:
   schedule: '*/10 * * * *'
   gitAuthor: 'Renovate Bot <renovate@scharley.me>'
@@ -13,14 +18,20 @@ gitea:
   image:
     registry: docker.gitea.com
     repository: gitea
-    tag: '1.27.3'
+    # Chart 11 cannot configure Gitea 1.26 or later. renovate.json5 has the same limit.
+    tag: '1.25.5'
 
   redis-cluster:
     enabled: false
+  # Bitnami removed these versions from docker.io/bitnami. The archive bitnamilegacy gets no updates.
   redis:
     enabled: true
+    image:
+      repository: bitnamilegacy/redis
   postgresql:
     enabled: true
+    image:
+      repository: bitnamilegacy/postgresql
   postgresql-ha:
     enabled: false
 

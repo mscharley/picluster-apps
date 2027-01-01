@@ -15,6 +15,11 @@
 		{
 			"matchPackageNames": ["argo-*", "quay.io/argoproj/*"],
 			"groupName": "argo"
+		},
+		{
+			// Chart 11 uses environment-to-ini, which Gitea removed in 1.26. Remove this with the update to chart 12.
+			"matchPackageNames": ["docker.gitea.com/gitea"],
+			"allowedVersions": "<1.26"
 		}
 	]
 }
