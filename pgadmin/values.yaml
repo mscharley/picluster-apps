@@ -6,6 +6,7 @@ image:
 # namespace `freshrss`, with the database and the user `freshrss`. The password is in the secret `freshrss-db-app` there.
 databases:
   - freshrss
+  - gitea
 
 admin:
   username: matt@scharley.me
