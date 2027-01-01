@@ -1,7 +1,7 @@
 pihole:
   image:
     repository: 'pihole/pihole'
-    tag: '2026.04.0@sha256:300cc8f9e966b00440358aafef21f91b32dfe8887e8bd9a6193ed1c4328655d4'
+    tag: '2026.12.0@sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026'
 
   replicaCount: 2
   maxUnavailable: 1
