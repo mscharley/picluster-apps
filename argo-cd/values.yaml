@@ -1,9 +1,5 @@
 argo-cd:
-  global:
-    image:
-      repository: quay.io/argoproj/argocd
-      tag: v3.6.7@sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910
-
+  # The chart sets the image, so that the version of Argo CD always matches its CRDs and permissions.
   configs:
     params:
       applicationsetcontroller.policy: sync

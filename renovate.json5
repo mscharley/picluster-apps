@@ -17,6 +17,13 @@
 			"groupName": "argo"
 		},
 		{
+			// Chart 10.3 has Argo CD 3.5, which needs Kubernetes 1.33 or later. Raise this limit with the cluster:
+			// https://argo-cd.readthedocs.io/en/stable/operator-manual/tested-kubernetes-versions/
+			"matchDatasources": ["helm"],
+			"matchPackageNames": ["argo-cd"],
+			"allowedVersions": "<10.3.0"
+		},
+		{
 			// Chart 11 uses environment-to-ini, which Gitea removed in 1.26. Remove this with the update to chart 12.
 			"matchPackageNames": ["docker.gitea.com/gitea"],
 			"allowedVersions": "<1.26"
