@@ -17,26 +17,6 @@ spec:
       # Does not depend on the locales of the image, so a new image cannot break the indexes.
       localeProvider: builtin
       builtinLocale: C.UTF-8
-      # Used only when the cluster is made for the first time.
-      import:
-        type: microservice
-        databases:
-          - freshrss
-        source:
-          externalCluster: pgo
-        # PGO adds this extension to every database. FreshRSS does not use it.
-        pgDumpExtraOptions:
-          - '--exclude-extension=pgaudit'
-  externalClusters:
-    - name: pgo
-      connectionParameters:
-        host: pg-cluster-primary
-        user: freshrss
-        dbname: freshrss
-        sslmode: require
-      password:
-        name: pg-cluster-pguser-freshrss
-        key: password
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true

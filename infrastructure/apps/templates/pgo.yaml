@@ -9,6 +9,9 @@ metadata:
   name: pgo
   labels:
     argo/type: infrastructure
+  finalizers:
+    # Argo CD deletes the operator and its CRDs when this app goes away.
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   syncPolicy:
