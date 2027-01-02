@@ -3,7 +3,7 @@ tailnet: tail012345.ts.net
 database:
   image:
     repository: ghcr.io/cloudnative-pg/postgresql
-    tag: '17.12-minimal-trixie@sha256:9f6f30c5471cb84b79178a22c199ab0849dab41f2a167d7b454678b376a5cc8e'
+    tag: '19.0-minimal-trixie@sha256:6d49d27c46357c97e4e6b3226c5a7128abf20f342ee8efb5571ac501c64ba800'
 
 renovate:
   schedule: '*/10 * * * *'
