@@ -1,10 +1,5 @@
 tailnet: tail012345.ts.net
 
-global:
-  security:
-    # The Bitnami charts refuse images from other repositories without this.
-    allowInsecureImages: true
-
 database:
   image:
     repository: ghcr.io/cloudnative-pg/postgresql
@@ -31,11 +26,9 @@ gitea:
     enabled: false
   valkey:
     enabled: false
-  # Bitnami removed these versions from docker.io/bitnami. The archive bitnamilegacy gets no updates.
+  # The database is in templates/database.yaml.
   postgresql:
-    enabled: true
-    image:
-      repository: bitnamilegacy/postgresql
+    enabled: false
   postgresql-ha:
     enabled: false
 
@@ -47,65 +40,8 @@ gitea:
   persistence:
     enabled: true
 
-  # Temporary: copies the old database to the new one. The old Gitea pod is stopped when this runs, so nothing can change
-  # the old database. Gitea does not start if this fails. Remove this together with the old PostgreSQL.
-  preExtraInitContainers:
-    - name: copy-database
-      # The image in `database`, because the two versions must be the same.
-      image: ghcr.io/cloudnative-pg/postgresql:17.12-minimal-trixie@sha256:9f6f30c5471cb84b79178a22c199ab0849dab41f2a167d7b454678b376a5cc8e
-      env:
-        - name: OLD_HOST
-          value: gitea-postgresql
-        - name: OLD_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: gitea-postgresql
-              key: password
-        - name: NEW_HOST
-          value: gitea-db-rw
-        - name: NEW_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: gitea-db-app
-              key: password
-      volumeMounts:
-        - name: temp
-          mountPath: /tmp
-      command:
-        - bash
-        - -euo
-        - pipefail
-        - -c
-        - |
-          old() { PGPASSWORD=$OLD_PASSWORD "$@" -h "$OLD_HOST" -U gitea -d gitea; }
-          new() { PGPASSWORD=$NEW_PASSWORD "$@" -h "$NEW_HOST" -U gitea -d gitea; }
-          # The number of rows in each table.
-          count="select tablename, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I',
-            tablename), false, true, '')))[1] from pg_tables where schemaname = 'public' order by tablename collate \"C\""
-          tables=$(new psql -X -A -t -c "select count(*) from pg_tables where schemaname = 'public'")
-          if [[ $tables != 0 ]]; then
-            echo "The new database has $tables tables already, so this copies nothing."
-            exit 0
-          fi
-          old pg_dump -F c --no-owner --no-acl -f /tmp/gitea.dump
-          old psql -X -A -t -c "$count" > /tmp/old
-          # Nothing stays in the new database if one part fails.
-          new pg_restore --single-transaction --exit-on-error --no-owner --no-acl /tmp/gitea.dump
-          new psql -X -A -t -c "$count" > /tmp/new
-          # The warnings are about tables of PostgreSQL itself.
-          new psql -X -q -c analyze
-          if ! diff /tmp/old /tmp/new; then
-            echo "error: the copy is different from the old database."
-            exit 1
-          fi
-          rm /tmp/gitea.dump
-          echo "Copied $(wc -l < /tmp/new) tables. The numbers of rows are the same."
-
   gitea:
-    # These are variables of the pod, so `kubectl rollout undo` also returns to the old database.
     additionalConfigFromEnvs:
-      - name: GITEA__DATABASE__HOST
-        value: gitea-db-rw:5432
       - name: GITEA__DATABASE__PASSWD
         valueFrom:
           secretKeyRef:
@@ -119,6 +55,9 @@ gitea:
     config:
       database:
         DB_TYPE: postgres
+        HOST: gitea-db-rw:5432
+        NAME: gitea
+        USER: gitea
       indexer:
         ISSUE_INDEXER_TYPE: bleve
         REPO_INDEXER_ENABLED: true

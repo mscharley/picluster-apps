@@ -17,12 +17,6 @@
 			"groupName": "argo"
 		},
 		{
-			// Chart 13 has no PostgreSQL. Remove this when the database moved to CloudNativePG.
-			"matchDatasources": ["helm"],
-			"matchPackageNames": ["gitea"],
-			"allowedVersions": "<13"
-		},
-		{
 			// Gitea 29 has many breaking changes, and chart 12 is not made for it. Remove this with the update to chart 13.
 			"matchPackageNames": ["docker.gitea.com/gitea"],
 			"allowedVersions": "<29"
