@@ -18,7 +18,7 @@ NFS has support for use as a storage class, which means it can be dynamically cr
 
 iSCSI support is baked into Kubernetes, but it doesn't support being used as a storage class. This means you must preprovision the block devices and format them before use. You can preprovision a named block of devices and use them like a storage class.
 
-Personally, I only use iSCSI for postgresql databases, with the operator configured to backup the instances to an NFS-backed storage target. This means I don't need to worry about backups for the iSCSI devices themselves, which can be troublesome. For a Raspberry Pi running over a 1Gb/s link, the difference in performance is negligible but databases do gain benefits from having stricter control over files on disk.
+Personally, I only use iSCSI for postgresql databases, with the operator configured to backup the instances to the object storage, which is on NFS. This means I don't need to worry about backups for the iSCSI devices themselves, which can be troublesome. For a Raspberry Pi running over a 1Gb/s link, the difference in performance is negligible but databases do gain benefits from having stricter control over files on disk.
 
 ### Versity S3 Gateway
 
@@ -87,10 +87,6 @@ EOF
 ```
 
 Compare it with the original when `kubectl -n freshrss get cluster` shows that it is healthy. Then delete it with `kubectl -n freshrss delete cluster restore-test`.
-
-### PGO
-
-The previous operator for PostgreSQL. It stays until all databases run on CloudNativePG.
 
 ## Certificates
 
